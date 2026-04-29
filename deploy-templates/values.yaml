@@ -59,6 +59,13 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  host: backend-expose-pg09s5mh-expose-dev.development.krci-dev.cloudmentor.academy
+  tls: []
+
 autoscaling:
   enabled: false
   minReplicas: 1

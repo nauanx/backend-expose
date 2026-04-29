@@ -1,0 +1,38 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: {{ include "backend-expose.ingress.apiVersion" . }}
+kind: Ingress
+metadata:
+  name: api
+  labels:
+    {{- include "backend-expose.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if and (include "backend-expose.ingress.supportsIngressClassName" .) .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            {{- if (include "backend-expose.ingress.supportsPathType" .) }}
+            pathType: Prefix
+            {{- end }}
+            backend:
+              {{- if (include "backend-expose.ingress.isStable" .) }}
+              service:
+                name: {{ include "backend-expose.fullname" . }}
+                port:
+                  number: 80
+              {{- else }}
+              serviceName: {{ include "backend-expose.fullname" . }}
+              servicePort: 80
+              {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
